@@ -1,5 +1,6 @@
 {
-  "background_color": "#ffffff",
+  "background_color": "#fff8f8",
+  "description": "mubeen",
   "dir": "ltr",
   "display": "standalone",
   "name": "M.M Digi Khata",
@@ -7,7 +8,6 @@
   "scope": "/",
   "short_name": "M.M Digi Khata",
   "start_url": "/",
-  "theme_color": "#ed40c8",
-  "id": "M.M102",
-  "description": "M.M Digi khata App By Mubeen"
+  "theme_color": "#cb23e6",
+  "id": "M.M102"
 }
