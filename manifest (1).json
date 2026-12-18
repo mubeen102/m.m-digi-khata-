@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "mubeen102.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "mubeen102.github",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}
