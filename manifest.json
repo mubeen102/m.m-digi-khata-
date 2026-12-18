@@ -1,6 +1,7 @@
 {
   "name": "MM Digi Khata",
   "short_name": "MM Digi",
+  "description": "MM Digi Khata App",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
