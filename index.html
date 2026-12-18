@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B7F5B">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>ایم ایم ڈیجی کھاتہ</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -150,13 +154,18 @@ html+='<h3 style="text-align:left">تفصیل</h3><table class="st"><tr><th>تا
 if(u.length>0){html+='<h3 style="text-align:left">ادھار کی تفصیل</h3><table class="st"><tr><th>نام</th><th>نوعیت</th><th>رقم</th><th>تاریخ</th></tr>'+u.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+typeName[x.type]+'</td><td>'+fmt(x.amt)+'</td><td>'+dateSpan(x.date)+'</td></tr>'}).join('')+'</table>'}
 html+='<div style="text-align:center"><div class="stamp2">['+STAMP+']</div></div></div><div class="st-foot">ایم ایم ڈیجی کھاتہ — درست حساب، آسان زندگی</div>';return html}
 function makeStatement(){var f=$('sFrom').value,t=$('sTo').value;if(!f||!t){showToast('شروع اور آخری تاریخ چنیں',true);return}if(f>t){showToast('شروع کی تاریخ آخری سے پہلے ہونی چاہیے',true);return}lastFrom=f;lastTo=t;var html=stHTML(f,t);$('stView').innerHTML='<div id="stPaper" class="pdf-page">'+html+'</div>';$('printArea').innerHTML=html;$('stActions').classList.remove('hide');$('pdfMsg').textContent='اسٹیٹمنٹ تیار ہے۔';$('stView').scrollIntoView({behavior:'smooth'})}
-function savePdf(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}var el=document.getElementById('stPaper');html2pdf().from(el).set({margin:5,filename:'MMDigi-'+lastFrom+'-to-'+lastTo+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).save()}
-function saveImage(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}var el=document.getElementById('stPaper');html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){var a=document.createElement('a');a.download='MMDigi-'+lastFrom+'.png';a.href=canvas.toDataURL('image/png');a.click();showToast('تصویر سیو ہو گئی')})}
+function mmFile(blob,name,type){try{return new File([blob],name,{type:type})}catch(e){return null}}
+function mmDownload(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},1500)}
+function mmShareOrSave(blob,name,type,okMsg){var f=mmFile(blob,name,type);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).then(function(){showToast(okMsg)}).catch(function(e){if(e&&e.name==='AbortError')return;mmDownload(blob,name);showToast(okMsg)})}else{mmDownload(blob,name);showToast(okMsg)}}
+function mmPdfBlob(){var el=document.getElementById('stPaper');return html2pdf().from(el).set({margin:5,image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).outputPdf('blob')}
+function savePdf(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}showToast('پی ڈی ایف بن رہی ہے...');mmPdfBlob().then(function(b){mmShareOrSave(b,'MMDigi-'+lastFrom+'-to-'+lastTo+'.pdf','application/pdf','پی ڈی ایف تیار ہے')}).catch(function(){showToast('پی ڈی ایف نہیں بن سکی',true)})}
+function saveImage(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}var el=document.getElementById('stPaper');showToast('تصویر بن رہی ہے...');html2canvas(el,{scale:1.5,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){canvas.toBlob(function(b){if(!b){showToast('تصویر نہیں بن سکی',true);return}mmShareOrSave(b,'MMDigi-'+lastFrom+'-to-'+lastTo+'.png','image/png','تصویر تیار ہے')},'image/png')}).catch(function(){showToast('تصویر نہیں بن سکی',true)})}
 function buildShareText(f,t){var p=getPeriodData(f,t),d=p.d,ti=total(d,'in'),to=total(d,'out');var lines=['📒 *ایم ایم ڈیجی کھاتہ - اسٹیٹمنٹ*','📅 تاریخ: '+fmtDate(f)+' تا '+fmtDate(t),'----------------','✅ کل آمدنی: '+fmt(ti),'🔻 کل خرچہ: '+fmt(to),'💰 بقایا رقم: '+fmt(ti-to)];if(d.length>0){lines.push('','*آمدنی و خرچہ کی تفصیل:*');d.forEach(function(x){lines.push('• '+fmtDate(x.date)+' | '+(x.type=='in'?'آمدنی':'خرچہ')+': '+fmt(x.amt)+(x.note?' ('+x.note+')':''))})}lines.push('','['+STAMP+']');return lines.join('\n')}
 function shareWhatsApp(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}var text=buildShareText(lastFrom,lastTo);if(navigator.share){navigator.share({title:'ایم ایم ڈیجی کھاتہ',text:text}).catch(function(){window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')})}else{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}}
 function copyStatement(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}var text=buildShareText(lastFrom,lastTo);if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){showToast('کاپی ہو گئی')})}}
-function doPrint(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}window.print()}
+function doPrint(){if(!lastFrom){showToast('پہلے اسٹیٹمنٹ بنائیں',true);return}if(/Android/i.test(navigator.userAgent)){showToast('پی ڈی ایف کھلے گی، اس میں پرنٹ چنیں');mmPdfBlob().then(function(b){mmShareOrSave(b,'MMDigi-'+lastFrom+'-to-'+lastTo+'.pdf','application/pdf','پی ڈی ایف تیار ہے')}).catch(function(){showToast('پرنٹ نہیں ہو سکا',true)})}else{window.print()}}
 $('iDate').value=today();$('oDate').value=today();$('uDate').value=today();$('sFrom').value=today().slice(0,8)+'01';$('sTo').value=today();render();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
 </body>
 </html>
