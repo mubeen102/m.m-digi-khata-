@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "M.M Digi Khata",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "M.M Digi",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "com.mm.digikhata",
+  "description": "MM Digi Khata App"
+}
