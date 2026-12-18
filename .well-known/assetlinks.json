@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.mubeen102.twa",
+        "sha256_cert_fingerprints": ["C0:E6:C6:20:4B:A4:5E:82:D7:30:FB:4D:38:E8:DA:E1:A2:CE:6D:DB:E5:73:D9:9A:30:07:A0:8F:21:4E:63:C0"]
+      }
+    }]
